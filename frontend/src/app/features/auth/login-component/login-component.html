@@ -1,0 +1,89 @@
+<div class="login-container">
+  <div class="login-background"></div>
+
+  <div class="login-wrapper">
+    <div class="login-card">
+      <!-- Header -->
+      <div class="login-header">
+        <div class="library-icon">📚</div>
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Sign in to your library account</p>
+      </div>
+
+      <!-- Login Form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form">
+
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="your@email.com"
+            formControlName="email"
+            class="form-control"
+          />
+          @if (form.get('email')?.touched && form.get('email')?.errors) {
+            <div class="error-messages">
+              @if (form.get('email')?.errors?.['required']) {
+                <small class="error-text">📍 Email is required</small>
+              }
+              @if (form.get('email')?.errors?.['email']) {
+                <small class="error-text">📍 Invalid email format</small>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input
+            id="password"
+            type="password"
+            placeholder="Enter your password"
+            formControlName="password"
+            class="form-control"
+          />
+          @if (form.get('password')?.touched && form.get('password')?.errors) {
+            <div class="error-messages">
+              @if (form.get('password')?.errors?.['required']) {
+                <small class="error-text">📍 Password is required</small>
+              }
+              @if (!form.get('password')?.errors?.['required'] && form.get('password')?.errors?.['minlength']) {
+                <small class="error-text">📍 Minimum 6 characters</small>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-submit" [disabled]="form.invalid">
+          Sign In to Library
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="divider">
+        <span>New to our library?</span>
+      </div>
+
+      <!-- Signup Link -->
+      <div class="auth-link">
+        <p>Create your account and start reading today</p>
+        <a href="/signup" class="link-signup">Sign Up Here →</a>
+      </div>
+    </div>
+
+    <!-- Decorative Book Stack -->
+    <div class="book-stack">
+      <div class="book book-1"></div>
+      <div class="book book-2"></div>
+      <div class="book book-3"></div>
+    </div>
+  </div>
+</div>
+
+
+
+

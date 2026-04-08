@@ -1,0 +1,146 @@
+<div class="loans-container">
+  <!-- Header -->
+  <div class="loans-header">
+    <h1 class="loans-title">📚 {{ t('loans.title') }}</h1>
+    <p class="loans-subtitle">{{ t('loans.subtitle') }}</p>
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="success-message">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="error-message">
+      <p>⚠️ {{ errorMessage() }}</p>
+    </div>
+  }
+
+  <!-- Borrow Button -->
+  <div class="borrow-section">
+    <button
+      class="btn-borrow-new"
+      (click)="toggleBorrowForm()"
+      [disabled]="isLoadingLoans()">
+      @if (showBorrowForm()) {
+        ✖️ {{ t('loans.close') }}
+      } @else {
+        ➕ {{ t('loans.borrowNewBook') }}
+      }
+    </button>
+  </div>
+
+  <!-- Borrow Form -->
+  @if (showBorrowForm()) {
+    <div class="borrow-form-container">
+      <div class="borrow-form">
+        <h3>{{ t('loans.borrowNewBookTitle') }}</h3>
+
+        @if (borrowError()) {
+          <div class="form-error">{{ borrowError() }}</div>
+        }
+
+        <div class="form-group">
+          <label for="book-select">{{ t('loans.selectBook') }}</label>
+          @if (isLoadingBooks()) {
+            <p>{{ t('loans.loadingBooks') }}</p>
+          } @else {
+            <select
+              id="book-select"
+              [(ngModel)]="selectedBookId"
+              [disabled]="isSubmitting()">
+              <option value="">{{ t('loans.chooseBook') }}</option>
+              @for (book of availableBooks(); track book._id) {
+                <option [value]="book._id">
+                  {{ book.name }} - {{ book.author }}
+                </option>
+              }
+            </select>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="due-date">{{ t('loans.dueDate') }}</label>
+          <input
+            type="date"
+            id="due-date"
+            [(ngModel)]="dueDate"
+            [min]="'2024-01-01'"
+            [disabled]="isSubmitting()">
+        </div>
+
+        <button
+          class="btn-submit"
+          (click)="borrowBook()"
+          [disabled]="isSubmitting() || !selectedBookId() || !dueDate()">
+          @if (isSubmitting()) {
+            ⏳ {{ t('loans.borrowing') }}
+          } @else {
+            📖 {{ t('loans.borrowBook') }}
+          }
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Loans Content -->
+  <div class="loans-content">
+    @if (isLoadingLoans()) {
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>{{ t('loans.loadingLoans') }}</p>
+      </div>
+    } @else if (loans().length === 0) {
+      <div class="empty-state">
+        <p class="empty-icon">📖</p>
+        <h3>{{ t('loans.noActiveLoans') }}</h3>
+        <p>{{ t('loans.noActiveLoansSubtitle') }}</p>
+      </div>
+    } @else {
+      <div class="loans-list">
+        @for (loan of loans(); track loan._id) {
+          <div class="loan-card" [ngClass]="getStatusClass(loan.status)">
+            <div class="loan-header">
+              <h3 class="loan-book-title">{{ loan.bookName || t('loans.bookFallback') }}</h3>
+              <span class="loan-status" [ngClass]="'status-' + loan.status">
+                {{ getStatusLabel(loan.status) }}
+              </span>
+            </div>
+
+            <div class="loan-details">
+              <div class="detail-row">
+                <span class="detail-label">📅 {{ t('loans.borrowed') }}</span>
+                <span class="detail-value">{{ formatDate(loan.borrowedAt) }}</span>
+              </div>
+
+              <div class="detail-row">
+                <span class="detail-label">⏱️ {{ t('loans.dueDate') }}</span>
+                <span class="detail-value">{{ formatDate(loan.dueDate) }}</span>
+              </div>
+
+              @if (loan.returnedAt) {
+                <div class="detail-row">
+                  <span class="detail-label">✔️ {{ t('loans.returned') }}</span>
+                  <span class="detail-value">{{ formatDate(loan.returnedAt) }}</span>
+                </div>
+              }
+            </div>
+
+            @if (loan.status === 'active') {
+              <div class="loan-actions">
+                <button
+                  class="btn-return"
+                  (click)="returnBook(loan._id)">
+                  📖 {{ t('loans.returnBook') }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

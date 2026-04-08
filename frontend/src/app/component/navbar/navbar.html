@@ -1,0 +1,68 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <!-- Logo Section -->
+    <a class="navbar-logo" routerLink="/home" aria-label="Go to home page">
+      <span class="logo-icon">📚</span>
+      <span class="logo-text">LibraryHub</span>
+    </a>
+
+    <!-- Navigation Links -->
+    <ul class="nav-links">
+      <li class="nav-item">
+        <a routerLink="/home" class="nav-link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">{{ t('nav.home') }}</a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/books" class="nav-link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">{{ t('nav.books') }}</a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/categories" class="nav-link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">{{ t('nav.categories') }}</a>
+      </li>
+    </ul>
+
+    <label class="navbar-search" for="navbar-search-input">
+      <span class="search-icon" aria-hidden="true">🔎</span>
+      <input
+        id="navbar-search-input"
+        class="search-input"
+        type="search"
+        [placeholder]="t('nav.searchPlaceholder')"
+        [attr.aria-label]="t('nav.searchPlaceholder')"
+        [value]="searchTerm"
+        (input)="searchTerm = $any($event.target).value"
+        (keyup.enter)="searchBooks(searchTerm)"
+      />
+    </label>
+
+    <!-- Right Section: Cart and User -->
+    <div class="navbar-right">
+      <!-- Cart Icon -->
+      <div class="cart-icon-wrapper" (click)="cartclick()">
+        <button type="button" class="cart-btn" title="View Cart">
+          <span class="cart-icon">🛒</span>
+          <span class="cart-badge" *ngIf="cart_service.totalItems() > 0">
+            {{ cart_service.totalItems() }}
+          </span>
+        </button>
+      </div>
+
+      <!-- User Menu -->
+      <div class="user-menu" (mouseenter)="openUserMenu()" (mouseleave)="closeUserMenu()">
+        <button type="button" class="user-btn" (click)="openUserMenu()" title="User Menu">
+          <span class="user-icon">👤</span>
+        </button>
+
+        <!-- Dropdown Menu -->
+        @if (showUserMenu) {
+          <div class="dropdown-menu">
+            <a routerLink="/profile" class="dropdown-item">{{ t('nav.profile') }}</a>
+            <a routerLink="/loans" class="dropdown-item">{{ t('nav.loans') }}</a>
+            <a routerLink="/cart" class="dropdown-item">{{ t('nav.cart') }}</a>
+            <a routerLink="/settings" class="dropdown-item">{{ t('nav.settings') }}</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item logout" (click)="logout()">{{ t('nav.logout') }}</a>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

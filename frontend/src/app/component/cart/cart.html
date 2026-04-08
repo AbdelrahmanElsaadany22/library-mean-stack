@@ -1,0 +1,135 @@
+<div class="cart-container">
+  <!-- Header -->
+  <div class="cart-header">
+    <h1 class="cart-title">🛒 {{ t('cart.title') }}</h1>
+    <p class="cart-subtitle">{{ t('cart.subtitle') }}</p>
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="success-message">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="error-message">
+      ⚠️ {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Cart Content -->
+  <div class="cart-content">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>{{ t('cart.loading') }}</p>
+      </div>
+    } @else if (cartItems().length === 0) {
+      <div class="empty-cart">
+        <p class="empty-icon">🛒</p>
+        <h2>{{ t('cart.empty') }}</h2>
+        <p>{{ t('cart.emptySubtitle') }}</p>
+        <button (click)="continueShopping()" class="btn btn-primary">{{ t('cart.continueShopping') }}</button>
+      </div>
+    } @else {
+      <div class="cart-grid">
+        <!-- Cart Items Section -->
+        <div class="cart-items-section">
+          <h2 class="section-title">{{ t('cart.itemsInCart') }} ({{ cartItems().length }})</h2>
+
+          <div class="cart-items">
+            @for (item of cartItems(); track item._id) {
+              <div class="cart-item-card">
+                <div class="item-image">📖</div>
+
+                <div class="item-info">
+                  <h3 class="item-title">{{ item.bookName }}</h3>
+                  <p class="item-price">${{ item.price.toFixed(2) }} {{ t('cart.perCopy') }}</p>
+                </div>
+
+                <div class="item-quantity-control">
+                  <button
+                    (click)="decreaseQuantity(item)"
+                    class="qty-btn qty-decrease"
+                    [disabled]="isLoading() || item.quantity <= 1"
+                    aria-label="Decrease quantity">
+                    −
+                  </button>
+                  <span class="qty-display">{{ item.quantity }}</span>
+                  <button
+                    (click)="increaseQuantity(item)"
+                    class="qty-btn qty-increase"
+                    [disabled]="isLoading()"
+                    aria-label="Increase quantity">
+                    +
+                  </button>
+                </div>
+
+                <div class="item-total">
+                  <span class="total-label">{{ t('cart.total') }}</span>
+                  <span class="total-price">${{ (item.price * item.quantity).toFixed(2) }}</span>
+                </div>
+
+                <button
+                  (click)="removeItem(item)"
+                  class="btn-remove"
+                  [disabled]="isLoading()"
+                  [title]="t('cart.confirmRemove')">
+                  🗑️
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Cart Summary Section -->
+        <div class="cart-summary-section">
+          <div class="summary-card">
+            <h2 class="section-title">{{ t('cart.orderSummary') }}</h2>
+
+            <div class="summary-rows">
+              <div class="summary-row">
+                <span class="label">{{ t('cart.subtotal') }}</span>
+                <span class="value">${{ subtotal().toFixed(2) }}</span>
+              </div>
+              <div class="summary-row">
+                <span class="label">{{ t('cart.tax') }}</span>
+                <span class="value">${{ tax().toFixed(2) }}</span>
+              </div>
+              <div class="summary-row">
+                <span class="label">{{ t('cart.shipping') }}</span>
+                <span class="value">{{ t('cart.free') }}</span>
+              </div>
+              <div class="summary-divider"></div>
+              <div class="summary-row total-row">
+                <span class="label">{{ t('cart.total') }}</span>
+                <span class="value">${{ total().toFixed(2) }}</span>
+              </div>
+            </div>
+
+            <button
+              (click)="checkout()"
+              class="btn btn-primary btn-full"
+              [disabled]="isLoading()">
+              💳 {{ t('cart.proceedCheckout') }}
+            </button>
+            <button
+              (click)="continueShopping()"
+              class="btn btn-secondary btn-full"
+              [disabled]="isLoading()">
+              📚 {{ t('cart.continueShopping') }}
+            </button>
+            <button
+              (click)="clearCart()"
+              class="btn btn-outline btn-full"
+              [disabled]="isLoading()">
+              🗑️ {{ t('cart.clearCart') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

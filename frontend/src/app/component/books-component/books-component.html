@@ -1,0 +1,108 @@
+<div class="books-container">
+  <!-- Header Section -->
+  <div class="books-header">
+    <h1 class="books-title">📚 {{ t('books.title') }}</h1>
+    @if (searchTerm && selectedCategory) {
+      <p class="books-subtitle">
+        {{ t('books.resultsFor') }} "<strong>{{ searchTerm }}</strong>" {{ t('books.inCategory') }}: <strong>{{ selectedCategory }}</strong>
+      </p>
+    } @else if (searchTerm) {
+      <p class="books-subtitle">{{ t('books.searchResultsFor') }}: <strong>{{ searchTerm }}</strong></p>
+    } @else if (selectedCategory) {
+      <p class="books-subtitle">{{ t('books.booksInCategory') }}: <strong>{{ selectedCategory }}</strong></p>
+    } @else {
+      <p class="books-subtitle">{{ t('books.exploreSubtitle') }}</p>
+    }
+  </div>
+
+  <!-- Cart Message Toast -->
+  @if (cartMessage()) {
+    <div class="cart-toast">
+      {{ cartMessage() }}
+    </div>
+  }
+
+  <!-- Books Grid -->
+  <div class="books-content">
+    @if (isLoading) {
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>{{ t('books.loading') }}</p>
+      </div>
+    } @else if (errorMessage) {
+      <div class="error-state">
+        <p class="error-icon">⚠️</p>
+        <p class="error-message">{{ errorMessage }}</p>
+      </div>
+    } @else if (books().length === 0) {
+      <div class="empty-state">
+        <p class="empty-icon">📖</p>
+        <h3>{{ t('books.noBooksFound') }}</h3>
+        @if (searchTerm) {
+          <p>{{ t('books.noMatchesFor') }} "<strong>{{ searchTerm }}</strong>". {{ t('books.tryAnotherKeyword') }}</p>
+        } @else {
+          <p>{{ t('books.checkBackSoon') }}</p>
+        }
+      </div>
+    } @else {
+      <div class="books-stats">
+        <div class="stat-card">
+          <span class="stat-number">{{ books().length }}</span>
+          <span class="stat-label">{{ t('books.booksAvailable') }}</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">{{ totalBooks }}</span>
+          <span class="stat-label">{{ t('books.totalTitles') }}</span>
+        </div>
+      </div>
+
+      <!-- Books Grid -->
+      <div class="books-grid">
+        @for (book of books(); track book._id) {
+          <div class="book-card">
+            <div class="book-image-wrapper">
+              @if (hasBookImage(book)) {
+                <img
+                  class="book-image"
+                  [src]="getBookImageUrl(book)"
+                  [alt]="book.name"
+                  loading="lazy"
+                  (error)="onBookImageError(book, $event)"
+                />
+              } @else {
+                <div class="book-image-fallback">
+                  <span class="book-icon">📖</span>
+                </div>
+              }
+            </div>
+            <div class="book-content">
+              <h3 class="book-title">{{ book.name }}</h3>
+              <p class="book-author">{{ book.author || t('books.unknownAuthor') }}</p>
+              <p class="book-category">
+                <span class="category-badge">{{ book.category || t('books.uncategorized') }}</span>
+              </p>
+              @if (book.price) {
+                <p class="book-price">${{ book.price }}</p>
+              }
+              <div class="book-actions">
+                <button class="btn-cart" (click)="addToCart(book)">
+                  🛒 {{ t('books.addToCart') }}
+                </button>
+                <button class="btn-details" (click)="viewBookDetails(book._id || '')">
+                  📖 {{ t('books.details') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Footer Info -->
+  @if (books().length > 0) {
+    <div class="books-footer">
+      <p>📞 {{ t('books.needHelp') }}</p>
+    </div>
+  }
+</div>

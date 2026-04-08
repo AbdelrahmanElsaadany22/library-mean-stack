@@ -1,0 +1,177 @@
+<div class="signup-container">
+  <div class="signup-wrapper">
+    <div class="signup-card">
+      <div class="signup-header">
+        <div class="library-icon">📖</div>
+        <h1>Join Our Library</h1>
+        <p class="subtitle">Create your account and discover a world of books</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="signup-form" novalidate>
+        <div class="form-group">
+          <label for="name" class="form-label">Full Name</label>
+          <input id="name" type="text" placeholder="John Doe" formControlName="name" class="form-control" />
+          @if (form.controls.name.touched && form.controls.name.errors) {
+            <div class="error-messages">
+              @if (form.controls.name.errors['required']) {
+                <small class="error-text">📍 Name is required</small>
+              }
+              @if (form.controls.name.errors['minlength']) {
+                <small class="error-text">📍 Minimum 3 characters</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input id="email" type="email" placeholder="your@email.com" formControlName="email" class="form-control" />
+          @if (form.controls.email.touched && form.controls.email.errors) {
+            <div class="error-messages">
+              @if (form.controls.email.errors['required']) {
+                <small class="error-text">📍 Email is required</small>
+              }
+              @if (form.controls.email.errors['email']) {
+                <small class="error-text">📍 Invalid email format</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input
+            id="password"
+            type="password"
+            placeholder="At least 6 characters"
+            formControlName="password"
+            class="form-control"
+          />
+          @if (form.controls.password.touched && form.controls.password.errors) {
+            <div class="error-messages">
+              @if (form.controls.password.errors['required']) {
+                <small class="error-text">📍 Password is required</small>
+              }
+              @if (form.controls.password.errors['minlength']) {
+                <small class="error-text">📍 Minimum 6 characters</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword" class="form-label">Confirm Password</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            placeholder="Re-enter your password"
+            formControlName="confirmPassword"
+            class="form-control"
+          />
+          @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.errors) {
+            <div class="error-messages">
+              @if (form.controls.confirmPassword.errors['required']) {
+                <small class="error-text">📍 Confirm password is required</small>
+              }
+              @if (form.controls.confirmPassword.errors['minlength']) {
+                <small class="error-text">📍 Minimum 6 characters</small>
+              }
+            </div>
+          }
+          @if ((form.controls.confirmPassword.touched || form.controls.password.touched) && form.errors?.['passwordMismatch']) {
+            <div class="error-messages">
+              <small class="error-text">📍 Passwords do not match</small>
+            </div>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="age" class="form-label">Age</label>
+            <input id="age" type="number" min="13" max="120" placeholder="18" formControlName="age" class="form-control" />
+            @if (form.controls.age.touched && form.controls.age.errors) {
+              <div class="error-messages">
+                @if (form.controls.age.errors['required']) {
+                  <small class="error-text">📍 Age is required</small>
+                }
+                @if (form.controls.age.errors['min']) {
+                  <small class="error-text">📍 Minimum age is 13</small>
+                }
+                @if (form.controls.age.errors['max']) {
+                  <small class="error-text">📍 Maximum age is 120</small>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="role" class="form-label">Account Type</label>
+            <select id="role" class="form-control" formControlName="role" [disabled]="true">
+              <option value="user">Reader</option>
+            </select>
+            <small class="hint-text">All new accounts are created as reader accounts.</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="address" class="form-label">Address</label>
+          <input
+            id="address"
+            type="text"
+            placeholder="123 Library Street"
+            formControlName="address"
+            class="form-control"
+          />
+          @if (form.controls.address.touched && form.controls.address.errors) {
+            <div class="error-messages">
+              @if (form.controls.address.errors['required']) {
+                <small class="error-text">📍 Address is required</small>
+              }
+              @if (form.controls.address.errors['minlength']) {
+                <small class="error-text">📍 Minimum 5 characters</small>
+              }
+            </div>
+          }
+        </div>
+
+        @if (submitError()) {
+          <div class="submit-message submit-error">{{ submitError() }}</div>
+        }
+
+        @if (submitSuccess()) {
+          <div class="submit-message submit-success">{{ submitSuccess() }}</div>
+        }
+
+        <button type="submit" class="btn-submit" [disabled]="form.invalid || isSubmitting()">
+          @if (isSubmitting()) {
+            Creating Account...
+          } @else {
+            Create My Account
+          }
+        </button>
+
+        <p class="terms-text">
+          By signing up, you agree to our <a href="#" class="terms-link">Terms & Conditions</a>
+        </p>
+      </form>
+
+      <div class="divider">
+        <span>Already have an account?</span>
+      </div>
+
+      <div class="auth-link">
+        <a routerLink="/login" class="link-login">Sign In Here →</a>
+      </div>
+    </div>
+
+    <div class="signup-features">
+      <h3>Why Join?</h3>
+      <ul>
+        <li><span class="icon">✓</span> Access thousands of books</li>
+        <li><span class="icon">✓</span> Reserve and borrow books</li>
+        <li><span class="icon">✓</span> Track your reading progress</li>
+        <li><span class="icon">✓</span> Join our book club community</li>
+      </ul>
+    </div>
+  </div>
+</div>

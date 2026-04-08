@@ -1,0 +1,197 @@
+<div class="book-details-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>{{ t('bookDetails.loading') }}</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage() && !isLoading()" class="error-message">
+    <p>{{ errorMessage() }}</p>
+    <button (click)="goBack()" class="btn btn-secondary">{{ t('bookDetails.backToBooks') }}</button>
+  </div>
+
+  <!-- Book Details -->
+  <div *ngIf="book() && !isLoading()" class="book-details">
+    <!-- Header -->
+    <div class="details-header">
+      <button (click)="goBack()" class="btn-back" [attr.aria-label]="t('bookDetails.backToBooks')">← {{ t('bookDetails.back') }}</button>
+      <h1>{{ t('bookDetails.title') }}</h1>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="details-content">
+      <!-- Book Image -->
+      <div class="book-image-section">
+        <div *ngIf="book()!.images && book()!.images.length > 0" class="book-image-wrapper">
+          <img
+            [src]="book()!.images[0]"
+            [alt]="book()!.name"
+            class="book-image"
+            onerror="this.src='https://via.placeholder.com/300x400?text=No+Image'"
+          />
+        </div>
+        <div *ngIf="!book()!.images || book()!.images.length === 0" class="book-placeholder">
+          📚 {{ t('bookDetails.noImage') }}
+        </div>
+      </div>
+
+      <!-- Book Information -->
+      <div class="book-info-section">
+        <!-- Title and Author -->
+        <h2 class="book-title">{{ book()!.name }}</h2>
+        <p class="book-author">{{ t('bookDetails.by') }} {{ book()!.author }}</p>
+
+        <!-- Metadata -->
+        <div class="book-metadata">
+          <div class="metadata-item">
+            <span class="label">{{ t('bookDetails.publisher') }}</span>
+            <span class="value">{{ book()!.publisher }}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="label">{{ t('bookDetails.category') }}</span>
+            <span class="value">{{ book()!.category }}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="label">{{ t('bookDetails.language') }}</span>
+            <span class="value">{{ book()!.language }}</span>
+          </div>
+          <div class="metadata-item">
+            <span class="label">{{ t('bookDetails.published') }}</span>
+            <span class="value">{{ formatPublishedDate(book()!.publishedDate) }}</span>
+          </div>
+        </div>
+
+        <!-- Price Section -->
+        <div class="price-section">
+          <span class="price">${{ book()!.price }}</span>
+          <span class="availability" [ngClass]="book()!.quantity > 0 ? 'in-stock' : 'out-of-stock'">
+            {{ book()!.quantity > 0 ? t('bookDetails.inStock') + ' (' + book()!.quantity + ')' : t('bookDetails.outOfStock') }}
+          </span>
+        </div>
+
+        <!-- Description -->
+        <div class="description-section" *ngIf="book()!.description">
+          <h3>{{ t('bookDetails.description') }}</h3>
+          <p>{{ book()!.description }}</p>
+        </div>
+
+        <!-- Quantity and Add to Cart -->
+        <div class="action-section" *ngIf="book()!.quantity > 0">
+          <div class="quantity-selector">
+            <button (click)="decreaseQuantity()" class="qty-btn" [attr.aria-label]="t('bookDetails.decreaseQuantity')">−</button>
+            <span class="qty-value" aria-live="polite">{{ quantity() }}</span>
+            <button (click)="increaseQuantity()" class="qty-btn" [attr.aria-label]="t('bookDetails.increaseQuantity')">+</button>
+          </div>
+          <button (click)="addToCart()" class="btn btn-primary btn-add-to-cart">
+            🛒 {{ t('bookDetails.addToCart') }}
+          </button>
+        </div>
+
+        <!-- Out of Stock Button -->
+        <div class="out-of-stock-section" *ngIf="book()!.quantity === 0">
+          <button class="btn btn-disabled" disabled>{{ t('bookDetails.outOfStock') }}</button>
+        </div>
+
+        <!-- Success Message -->
+        <div *ngIf="successMessage()" class="success-message">
+          {{ successMessage() }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <section class="reviews-section">
+      <div class="reviews-header">
+        <h3>⭐ {{ t('reviews.title') }}</h3>
+        <p>
+          {{ t('reviews.average') }}:
+          <strong>{{ getAverageRating() }}</strong>
+          ({{ reviews().length }} {{ t('reviews.total') }})
+        </p>
+      </div>
+
+      <div class="review-form">
+        <h4>{{ t('reviews.writeReview') }}</h4>
+        <div class="review-form-row">
+          <label for="review-rating">{{ t('reviews.rating') }}</label>
+          <select id="review-rating" [value]="reviewRating()" (change)="onReviewRatingChange($event)">
+            @for (rating of ratingOptions; track rating) {
+              <option [value]="rating">{{ rating }} / 5</option>
+            }
+          </select>
+        </div>
+
+        <div class="review-form-row">
+          <label for="review-comment">{{ t('reviews.comment') }}</label>
+          <textarea
+            id="review-comment"
+            rows="4"
+            [value]="reviewComment()"
+            [placeholder]="t('reviews.commentPlaceholder')"
+            (input)="onReviewCommentChange($event)"
+          ></textarea>
+        </div>
+
+        <button class="btn btn-primary" [disabled]="isSubmittingReview()" (click)="submitReview()">
+          @if (isSubmittingReview()) {
+            {{ t('reviews.submitting') }}
+          } @else {
+            {{ t('reviews.submit') }}
+          }
+        </button>
+      </div>
+
+      @if (reviewSuccessMessage()) {
+        <div class="success-message review-message">{{ reviewSuccessMessage() }}</div>
+      }
+
+      @if (reviewsErrorMessage()) {
+        <div class="error-message review-message">{{ reviewsErrorMessage() }}</div>
+      }
+
+      <div class="reviews-list">
+        @if (isLoadingReviews()) {
+          <p class="reviews-state">{{ t('reviews.loading') }}</p>
+        } @else if (reviews().length === 0) {
+          <p class="reviews-state">{{ t('reviews.empty') }}</p>
+        } @else {
+          @for (review of reviews(); track review._id ?? review.createdAt) {
+            <article class="review-card">
+              <div class="review-card-header">
+                <div>
+                  <p class="review-email">{{ review.userEmail }}</p>
+                  <p class="review-date">{{ formatReviewDate(review.createdAt) }}</p>
+                </div>
+                <div class="review-rating">{{ review.rating }} / 5</div>
+              </div>
+
+              <p class="review-comment">{{ review.comment }}</p>
+
+              @if (canDeleteReview(review)) {
+                <button class="btn btn-secondary review-delete-btn" (click)="deleteMyReview(review)" [disabled]="isSubmittingReview()">
+                  {{ t('reviews.deleteMyReview') }}
+                </button>
+              }
+            </article>
+          }
+        }
+      </div>
+    </section>
+
+    <!-- Additional Images Gallery -->
+    <div *ngIf="book()!.images && book()!.images.length > 1" class="images-gallery">
+      <h3>{{ t('bookDetails.gallery') }}</h3>
+      <div class="gallery-grid">
+        <img
+          *ngFor="let image of book()!.images"
+          [src]="image"
+          [alt]="book()!.name"
+          class="gallery-image"
+          onerror="this.src='https://via.placeholder.com/150x200?text=No+Image'"
+        />
+      </div>
+    </div>
+  </div>
+</div>

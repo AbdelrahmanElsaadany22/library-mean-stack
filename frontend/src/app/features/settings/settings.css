@@ -1,0 +1,75 @@
+.settings-container {
+  min-height: 100vh;
+  padding: 2.8rem 1rem;
+}
+
+.settings-header {
+  text-align: center;
+  margin-bottom: 1.8rem;
+}
+
+.settings-subtitle {
+  color: var(--ink-500);
+}
+
+.settings-content {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.settings-card {
+  border-radius: 14px;
+  padding: 1rem;
+  border: 1px solid rgba(170, 129, 78, 0.34);
+  background: linear-gradient(165deg, rgba(255, 251, 241, 0.98), rgba(241, 225, 195, 0.94));
+  box-shadow: var(--shadow-soft);
+}
+
+.settings-card h2 {
+  margin-bottom: 0.8rem;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.7rem;
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.setting-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--wood-700);
+}
+
+.language-label {
+  display: block;
+  color: var(--ink-700);
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.btn-save {
+  width: 100%;
+  color: #2a1a12;
+  border: 1px solid rgba(149, 111, 63, 0.45);
+  background: linear-gradient(140deg, #deb678 0%, #bd8a46 100%);
+  padding: 0.62rem 0.9rem;
+}
+
+.save-message {
+  margin-top: 0.55rem;
+  text-align: center;
+  color: #2f6a40;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .settings-container {
+    padding: 2rem 0.8rem;
+  }
+}

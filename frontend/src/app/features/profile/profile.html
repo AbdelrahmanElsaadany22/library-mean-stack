@@ -1,0 +1,49 @@
+<div class="profile-container">
+  <!-- Header -->
+  <div class="profile-header">
+    <h1 class="profile-title">👤 {{ t('profile.title') }}</h1>
+    <p class="profile-subtitle">{{ t('profile.subtitle') }}</p>
+  </div>
+
+  <!-- Profile Content -->
+  <div class="profile-content">
+    <div class="profile-card" *ngIf="isLoading()">
+      <h2>{{ t('profile.accountInfo') }}</h2>
+      <p class="loading-text">{{ t('profile.loading') }}</p>
+    </div>
+
+    <div class="profile-card" *ngIf="!isLoading() && errorMessage()">
+      <h2>{{ t('profile.accountInfo') }}</h2>
+      <p class="error-text">{{ errorMessage() }}</p>
+      <button class="btn-edit" (click)="loadProfile()">{{ t('profile.retry') }}</button>
+    </div>
+
+    <div class="profile-card" *ngIf="!isLoading() && !errorMessage() && user() as currentUser">
+      <h2>{{ t('profile.accountInfo') }}</h2>
+      <div class="form-group">
+        <label>{{ t('profile.fullName') }}</label>
+        <p>{{ currentUser.name }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ t('profile.email') }}</label>
+        <p>{{ currentUser.email }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ t('profile.address') }}</label>
+        <p>{{ currentUser.address || t('profile.notProvided') }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ t('profile.age') }}</label>
+        <p>{{ currentUser.age }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ t('profile.role') }}</label>
+        <p>{{ currentUser.role }}</p>
+      </div>
+      <div class="form-group">
+        <label>{{ t('profile.interests') }}</label>
+        <p>{{ currentUser.interests.length ? currentUser.interests.join(', ') : t('profile.noInterests') }}</p>
+      </div>
+    </div>
+  </div>
+</div>

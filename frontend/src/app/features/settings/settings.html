@@ -1,0 +1,65 @@
+<div class="settings-container">
+  <div class="settings-header">
+    <h1 class="settings-title">⚙️ {{ t('settings.title') }}</h1>
+    <p class="settings-subtitle">{{ t('settings.subtitle') }}</p>
+  </div>
+
+  <div class="settings-content">
+    <section class="settings-card">
+      <h2>{{ t('settings.notifications') }}</h2>
+
+      <label class="setting-row">
+        <span>{{ t('settings.emailNotifications') }}</span>
+        <input
+          type="checkbox"
+          [checked]="emailNotifications()"
+          (change)="toggleEmailNotifications($event)"
+        />
+      </label>
+
+      <label class="setting-row">
+        <span>{{ t('settings.dueDateReminders') }}</span>
+        <input
+          type="checkbox"
+          [checked]="dueDateReminders()"
+          (change)="toggleDueDateReminders($event)"
+        />
+      </label>
+
+      <label class="setting-row">
+        <span>{{ t('settings.newsletter') }}</span>
+        <input
+          type="checkbox"
+          [checked]="newsletter()"
+          (change)="toggleNewsletter($event)"
+        />
+      </label>
+    </section>
+
+    <section class="settings-card">
+      <h2>{{ t('settings.preferences') }}</h2>
+
+      <label class="language-label" for="language">
+        {{ t('settings.language') }}
+      </label>
+      <select
+        id="language"
+        [value]="language()"
+        (change)="changeLanguage($event)"
+      >
+        <option value="en">{{ t('settings.english') }}</option>
+        <option value="ar">{{ t('settings.arabic') }}</option>
+      </select>
+    </section>
+
+    <section class="settings-card">
+      <button class="btn-save" (click)="saveSettings()">
+        {{ t('settings.save') }}
+      </button>
+
+      @if (saveMessage()) {
+        <p class="save-message">{{ saveMessage() }}</p>
+      }
+    </section>
+  </div>
+</div>

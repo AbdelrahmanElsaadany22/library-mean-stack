@@ -1,0 +1,103 @@
+<div class="home-container">
+  <section class="museum-hero">
+    <article class="hero-manifest">
+      <p class="hero-kicker">{{ t('home.featuredBooks') }}</p>
+      <h1 class="hero-title">{{ t('home.heroTitle') }}</h1>
+      <p class="hero-subtitle">{{ t('home.heroSubtitle') }}</p>
+
+      <div class="hero-divider" aria-hidden="true"></div>
+      <p class="hero-memo">{{ t('home.ctaText') }}</p>
+
+      <div class="hero-actions">
+        <a routerLink="/books" class="action-btn action-btn-primary">{{ t('home.browseBooks') }}</a>
+        <a routerLink="/categories" class="action-btn action-btn-secondary">{{ t('home.exploreCategories') }}</a>
+      </div>
+    </article>
+
+    <aside class="archive-ledger">
+      <h2 class="ledger-title">{{ t('home.featuredBooks') }}</h2>
+      <div class="ledger-list">
+        @if (isLoadingFeatured()) {
+          <p class="home-state">{{ t('books.loading') }}</p>
+        } @else if (featuredError()) {
+          <p class="home-state home-state-error">{{ featuredError() }}</p>
+        } @else if (featuredBooks().length === 0) {
+          <p class="home-state">{{ t('books.noBooksFound') }}</p>
+        } @else {
+          @for (book of featuredBooks(); track book._id ?? book.name; let i = $index) {
+            <article class="ledger-entry">
+              <span class="entry-index">0{{ i + 1 }}</span>
+              <span class="entry-icon">📚</span>
+              <div class="entry-text">
+                <h3>{{ book.name }}</h3>
+                <p>{{ book.author || t('books.unknownAuthor') }}</p>
+              </div>
+            </article>
+          }
+        }
+      </div>
+    </aside>
+  </section>
+
+  <section class="chronicle-section">
+    <h2>{{ t('home.whyChooseUs') }}</h2>
+
+    <div class="chronicle-list">
+      <article class="chronicle-item">
+        <span class="chronicle-icon">🔍</span>
+        <h3>{{ t('home.feature1Title') }}</h3>
+        <p>{{ t('home.feature1Text') }}</p>
+      </article>
+
+      <article class="chronicle-item">
+        <span class="chronicle-icon">📦</span>
+        <h3>{{ t('home.feature2Title') }}</h3>
+        <p>{{ t('home.feature2Text') }}</p>
+      </article>
+
+      <article class="chronicle-item">
+        <span class="chronicle-icon">💰</span>
+        <h3>{{ t('home.feature3Title') }}</h3>
+        <p>{{ t('home.feature3Text') }}</p>
+      </article>
+
+      <article class="chronicle-item">
+        <span class="chronicle-icon">⭐</span>
+        <h3>{{ t('home.feature4Title') }}</h3>
+        <p>{{ t('home.feature4Text') }}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="catalog-stage">
+    <header class="catalog-header">
+      <h2>{{ t('home.featuredBooks') }}</h2>
+      <p>{{ t('home.ctaTitle') }}</p>
+    </header>
+
+    <div class="catalog-grid">
+      @if (isLoadingFeatured()) {
+        <p class="home-state">{{ t('books.loading') }}</p>
+      } @else if (featuredError()) {
+        <p class="home-state home-state-error">{{ featuredError() }}</p>
+      } @else if (featuredBooks().length === 0) {
+        <p class="home-state">{{ t('books.noBooksFound') }}</p>
+      } @else {
+        @for (book of featuredBooks(); track book._id ?? book.name; let i = $index) {
+          <article class="catalog-card">
+            <span class="catalog-stamp">No. {{ i + 1 }}</span>
+            <div class="catalog-icon">📖</div>
+            <h3>{{ book.name }}</h3>
+            <p>{{ book.author || t('books.unknownAuthor') }}</p>
+          </article>
+        }
+      }
+    </div>
+
+    <aside class="membership-poster">
+      <h3>{{ t('home.ctaTitle') }}</h3>
+      <p>{{ t('home.ctaText') }}</p>
+      <a routerLink="/signup" class="action-btn action-btn-primary">{{ t('home.joinNow') }}</a>
+    </aside>
+  </section>
+</div>

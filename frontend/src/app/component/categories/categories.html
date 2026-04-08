@@ -1,0 +1,43 @@
+<div class="categories-container">
+  <!-- Header -->
+  <div class="categories-header">
+    <h1 class="categories-title">📚 Book Categories</h1>
+    <p class="categories-subtitle">Explore by category and find your next favorite book</p>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-spinner">
+      <p>Loading categories...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+    <div class="error-message">
+      <p>⚠️ {{ error() }}</p>
+    </div>
+  }
+
+  <!-- Categories Grid -->
+  @if (!isLoading() && !error() && categories().length > 0) {
+    <div class="categories-grid">
+      @for (category of categories(); track category._id) {
+        <div class="category-card">
+          <h3 class="category-name">{{ category.name }}</h3>
+          <p class="category-description">{{ category.description || 'Explore our collection' }}</p>
+          <button (click)="viewCategory(category.slug)" class="btn-explore">
+            Explore →
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!isLoading() && !error() && categories().length === 0) {
+    <div class="empty-message">
+      <p>No categories found. Please check back soon!</p>
+    </div>
+  }
+</div>
